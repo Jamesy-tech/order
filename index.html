@@ -1,1 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet">
+
+<link rel="icon" href="send.png">
+<title>Jamesy-tech Order</title>
+
+<style>
+
+* {
+    font-family: "Mona Sans";
+}
+
+body {
+    padding:20px;
+    padding-top:60px;
+}
+
+.title {
+    font-size:45px;
+    font-weight:bold;
+    display:block;
+    margin-bottom:24px;
+}
+
+.subtitle {
+    font-size:30px;
+    padding-bottom: 7px;
+    display: block;
+    font-weight:bold;
+}
+
+.template {
+    background:aliceblue;
+    border-radius:18px;
+    padding:20px;
+    padding-bottom:22px;
+    margin-bottom:15px;
+    padding-top:22px;
+    width:90%;
+}
+
+.question {
+    text-align: left;
+    width:90%;
+    display:block;
+    font-size:18px;
+    margin-bottom:12px;
+}
+
+.input {
+    width:90%;
+    display:block;
+    border:solid black 0px;
+    border-radius:6px;
+    padding:7px 10px;
+    outline:none;
+}
+
+.btn {
+    width:90%;
+    padding:8px;
+    border-radius:8px;
+    background:white;
+    border:dotted 1px black;
+    cursor:pointer;
+    margin-bottom:8px;
+}
+
+.btn:hover {
+    font-weight:bold;
+    outline:solid dodgerblue 1.5px;
+}
+
+.price-label {
+    padding:8px;
+    display:block;
+}
+
+.remove {
+    display:block;
+    width:90%;
+    margin-top:10px;
+    color:red;
+    text-decoration:underline;
+    cursor:pointer;
+    text-align:left;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script>
+let itemCount = 1;
+
+function renderWelcome() {
+    document.getElementById("app").innerHTML = `
+        <center style="padding-top:100px;">
+            <span class="subtitle">Jamesy-tech</span>
+            <span class="title">Order</span>
+            <button class="btn" onclick="renderOrder()">CREATE ORDER</button>
+        </center>
+    `;
+}
+
+function renderOrder() {
+    itemCount = 1;
+
+    document.getElementById("app").innerHTML = `
+        <center>
+            <span class="subtitle">Jamesy-tech</span>
+            <span class="title">Order</span>
+
+            <div id="items">
+                <div class="template">
+                    <span class="question">Item #0 | What would you like to add?</span>
+                    <input class="input" placeholder="Type here...">
+                </div>
+            </div>
+
+            <button class="btn" onclick="add()">ADD ITEM +</button>
+            <button class="btn" onclick="submitOrder()">SUBMIT ORDER</button>
+
+            <span class="price-label">Order total: <span>$0.00</span></span>
+        </center>
+    `;
+}
+
+function add() {
+    const div = document.createElement("div");
+    div.className = "template";
+
+    div.innerHTML = `
+        <span class="question">Item #${itemCount} | What would you like to add?</span>
+        <input class="input" placeholder="Type here...">
+        <span class="remove" onclick="removeItem(this)">Remove</span>
+    `;
+
+    document.getElementById("items").appendChild(div);
+    itemCount++;
+}
+
+function removeItem(el) {
+    el.parentElement.remove();
+    updateNumbers();
+}
+
+function updateNumbers() {
+    const items = document.querySelectorAll(".template");
+    itemCount = 0;
+
+    items.forEach((item, i) => {
+        item.querySelector(".question").textContent =
+            `Item #${i} | What would you like to order?`;
+        itemCount++;
+    });
+}
+
+async function submitOrder() {
+    const name = prompt("Name for order?");
+    if (!name) return;
+
+    if (!confirm("Submit order?")) return;
+
+    const inputs = document.querySelectorAll(".input");
+
+    let message = `**Order Received**\nName: ${name}\n`;
+
+    inputs.forEach((input, i) => {
+        const val = input.value.trim();
+        if (val) message += `Item #${i} | ${val}\n`;
+    });
+
+    try {
+        await fetch("https://discord.com/api/webhooks/1485146220094816359/3mkyj_Tqp3pxghbe0bZhKjt0dk72zlpTDzBhVEIesgS75zH11cVAI096tVqu39oXJL8s", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ content: message })
+        });
+
+        renderThankYou();
+    } catch {
+        alert("Failed to send order.");
+    }
+}
+
+function renderThankYou() {
+    document.getElementById("app").innerHTML = `
+        <center style="padding-top:100px;">
+            <span class="title">Thank you!</span>
+            <span class="subtitle">Your order has been submitted.</span>
+            <br><br>
+            <button class="btn" onclick="renderOrder()">CREATE NEW ORDER</button>
+        </center>
+    `;
+}
+
+renderWelcome();
+</script>
+
+</body>
+</html>
